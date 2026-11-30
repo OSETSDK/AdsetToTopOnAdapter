@@ -75,8 +75,8 @@ static NSNumber *OSETBidPrice(id value) {
     NSMutableDictionary *info = [NSMutableDictionary dictionary];
     NSNumber *price = OSETBidPrice(result.winPrice);
     if (price && price.integerValue > 0) info[OSETBiddingInfoBiddingPriceKey] = @(price.integerValue);
-    NSNumber *secondPrice = OSETBidPrice(result.secondPrice);
-    if (secondPrice) info[@"secondPrice"] = secondPrice;
+    // 平台回调沿用出价时声明的人民币分；未知二价按0传入SDK。
+    info[@"secondPrice"] = OSETBidPrice(result.secondPrice) ?: @0;
     return info;
 }
 
