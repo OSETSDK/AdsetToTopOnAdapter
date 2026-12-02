@@ -59,7 +59,13 @@
 }
 //激励视频奖励
 - (void)rewardVideoOnReward:(OSETRewardVideoAd *)rewardVideoAd checkString:(NSString *)checkString {
-    if (!rewardVideoAd.verify) { return; }
+    if (!rewardVideoAd.verify) {
+        NSMutableDictionary *extra = [NSMutableDictionary dictionaryWithDictionary:rewardVideoAd.rewardExtra ?: @{}];
+        extra[@"verify"] = @NO;
+        extra[@"reward_type"] = @(rewardVideoAd.rewardType);
+        [self.adStatusBridge atOnRewardedVideoAdRewardedFailWithExtra:extra];
+        return;
+    }
     [ATAdLogger logMessage:@"ATMSRewardedVideoCustomEvent::msRewardVideoReward" type:ATLogTypeExternal];
     [self.adStatusBridge atOnRewardedVideoAdRewarded];
 }
