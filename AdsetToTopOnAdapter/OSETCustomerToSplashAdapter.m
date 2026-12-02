@@ -17,6 +17,10 @@
 @implementation OSETCustomerToSplashAdapter
 #pragma mark - load Ad
 - (void)loadADWithArgument:(ATAdMediationArgument *)argument {
+    self.splashAd.delegate = nil;
+    self.customEvent.adStatusBridge = nil;
+    self.customEvent = nil;
+
     NSString *osetSlotId = [self osetSlotIdFromServerContent:argument.serverContentDic];
     UIWindow *window = self.containerView.window ?: argument.viewController.view.window;
     self.splashAd = [[OSETSplashAd alloc] initWithSlotId:osetSlotId window:window bottomView:self.containerView];

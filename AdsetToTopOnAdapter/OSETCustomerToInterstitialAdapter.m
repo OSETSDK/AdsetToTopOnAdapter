@@ -18,6 +18,10 @@
 
 #pragma mark - Ad load
 - (void)loadADWithArgument:(ATAdMediationArgument *)argument {
+    self.interstitialAd.delegate = nil;
+    self.customEvent.adStatusBridge = nil;
+    self.customEvent = nil;
+
 
     NSString *osetSlotId = [self osetSlotIdFromServerContent:argument.serverContentDic];
     self.interstitialAd = [[OSETInterstitialAd alloc] initWithSlotId:osetSlotId];

@@ -18,7 +18,13 @@
 
 - (void)nativeExpressAdLoadSuccessWithNative:(id)native nativeExpressViews:(NSArray *)nativeExpressViews{
     self.nativeFeedAd = native;
-    if(nativeExpressViews &&  nativeExpressViews.count > 0){
+    if (![nativeExpressViews isKindOfClass:NSArray.class] ||
+        ![nativeExpressViews.firstObject isKindOfClass:OSETBaseView.class]) {
+        [self.adStatusBridge atOnAdLoadFailed:[NSError errorWithDomain:@"OSETAnyThinkAdapter" code:200008
+            userInfo:@{NSLocalizedDescriptionKey: @"模板广告返回空或无效素材"}] adExtra:nil];
+        return;
+    }
+    if (nativeExpressViews.count > 0) {
         OSETBaseView * view =nativeExpressViews.firstObject;
         self.biddingAd = view;
         NSMutableArray *offerArray = [NSMutableArray array];
@@ -42,6 +48,8 @@
     [self.adStatusBridge atOnAdLoadFailed:error adExtra:nil];
 }
 - (void)nativeExpressAdFailedToRender:(nonnull id)nativeExpressView {
+    [self.adStatusBridge atOnAdShowFailed:[NSError errorWithDomain:@"OSETAnyThinkAdapter" code:200012
+        userInfo:@{NSLocalizedDescriptionKey: @"模板广告渲染失败"}] extra:nil];
 }
 - (void)nativeExpressAdDidClick:(nonnull id)nativeExpressView {
     [self.adStatusBridge atOnAdClick:nil];
@@ -58,7 +66,13 @@
 /// @param nativeDataObjects 信息流广告data数组
 - (void)nativeDataAdLoadSuccessWithNative:(id)nativeDataAd nativeDataObjects:(NSArray<OSETNativeDataAdObject *> * _Nullable)nativeDataObjects{
 //    self.nativeFeedAd = native;
-    if(nativeDataObjects &&  nativeDataObjects.count > 0){
+    if (![nativeDataObjects isKindOfClass:NSArray.class] ||
+        ![nativeDataObjects.firstObject isKindOfClass:OSETNativeDataAdObject.class]) {
+        [self.adStatusBridge atOnAdLoadFailed:[NSError errorWithDomain:@"OSETAnyThinkAdapter" code:200008
+            userInfo:@{NSLocalizedDescriptionKey: @"自渲染广告返回空或无效素材"}] adExtra:nil];
+        return;
+    }
+    if (nativeDataObjects.count > 0) {
         OSETNativeDataAdObject * nativeAdData =nativeDataObjects.firstObject;
         self.biddingAd = nativeDataAd;
         NSMutableArray *offerArray = [NSMutableArray array];
@@ -76,7 +90,6 @@
         }else{
             nativeObject.ctaText = @"";
         }
-        nativeObject.appPrice = [NSString stringWithFormat:@"%ld",(long)nativeAdData.eCPM];
         nativeObject.logoUrl = nativeAdData.adIconUrl;
         nativeObject.iconUrl = nativeAdData.appIconUrl;
         if(nativeAdData.imageList && nativeAdData.imageList.count > 0 && nativeAdData.imageList.firstObject[@"url"]){

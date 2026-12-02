@@ -9,6 +9,7 @@
 #import "OSETBannerCustomEvent.h"
 
 @interface OSETCustomerToBannerAdapter()
+@property (nonatomic, assign) NSUInteger loadGeneration;
 
 @property (nonatomic, strong) OSETBannerCustomEvent * bannerDelegate;
 
@@ -20,7 +21,13 @@
 
 #pragma mark - Ad load
 - (void)loadADWithArgument:(ATAdMediationArgument *)argument {
+    self.bannerAd.delegate = nil;
+    self.bannerDelegate.adStatusBridge = nil;
+    self.bannerDelegate = nil;
+    NSUInteger generation = ++self.loadGeneration;
+
     dispatch_async(dispatch_get_main_queue(), ^{
+        if (generation != self.loadGeneration) return;
         CGSize bannerSize = CGSizeMake(320, 50);
         if (!CGSizeEqualToSize(argument.bannerSize, CGSizeZero)) {
             bannerSize = argument.bannerSize;

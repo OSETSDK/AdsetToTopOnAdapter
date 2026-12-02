@@ -10,6 +10,7 @@
 #import "OSETNativeCustomRenderer.h"
 
 @interface OSETCustomerToNativeAdapter ()<OSETNativeAdDelegate>
+@property (nonatomic, assign) NSUInteger loadGeneration;
 
 @property (nonatomic, strong) OSETNativeCustomEvent *customEvent;
 @property (nonatomic, strong) OSETNativeAd *nativeAd;
@@ -21,9 +22,16 @@
 
 #pragma mark - init
 - (void)loadADWithArgument:(ATAdMediationArgument *)argument {
+    self.nativeAd.delegate = nil;
+    self.nativeDataAd.delegate = nil;
+    self.customEvent.adStatusBridge = nil;
+    self.customEvent = nil;
+    NSUInteger generation = ++self.loadGeneration;
+
     self.customEvent.biddingAd = nil;
 
     dispatch_async(dispatch_get_main_queue(), ^{
+        if (generation != self.loadGeneration) return;
         CGSize size = CGSizeZero;
         if ([argument.localInfoDic[kATExtraInfoNativeAdSizeKey] respondsToSelector:@selector(CGSizeValue)]) {
             size = [argument.localInfoDic[kATExtraInfoNativeAdSizeKey] CGSizeValue];

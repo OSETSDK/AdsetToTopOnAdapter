@@ -47,6 +47,7 @@
         rootVC = [ATGeneralManage getCurrentViewControllerWithWindow:nil];
     }
     self.feedDataAdModel.viewController = rootVC;
+    self.renderer.viewController = rootVC;
     [self.renderer registerContainerView:container withDataObject:self.dataAdObject];
     [self.renderer registerClickableViews:clickableViews];
     [self.renderer registerCloseView:registerArgument.dislikeButton];

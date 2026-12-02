@@ -55,7 +55,7 @@ static NSNumber *OSETBidPrice(id value) {
     NSMutableDictionary *info = [NSMutableDictionary dictionary];
     OSETBiddingFailureReason reason = OSETBiddingFailureReasonOther;
     switch (result.lossReasonType) {
-        case ATBiddingLossWithLowPriceInNormal:
+        case ATBiddingLossWithLowPriceInNormal: reason = OSETBiddingFailureReasonBelowFloorPrice; break;
         case ATBiddingLossWithLowPriceInHB: reason = OSETBiddingFailureReasonLowBid; break;
         case ATBiddingLossWithBiddingTimeOut: reason = OSETBiddingFailureReasonTimeout; break;
         case ATBiddingLossWithExpire: reason = OSETBiddingFailureReasonExpired; break;
@@ -63,6 +63,7 @@ static NSNumber *OSETBidPrice(id value) {
         default: break;
     }
     info[OSETBiddingInfoLossReasonKey] = @(reason);
+    info[@"rawLossReason"] = @(result.lossReasonType);
     NSNumber *price = OSETBidPrice(result.winPrice);
     if (price) {
         info[OSETBiddingInfoWinPriceKey] = price;
@@ -74,6 +75,9 @@ static NSNumber *OSETBidPrice(id value) {
 + (NSMutableDictionary *)getWinInfoResult:(ATBidWinLossResult *)result {
     NSMutableDictionary *info = [NSMutableDictionary dictionary];
     NSNumber *price = OSETBidPrice(result.winPrice);
+    if (!price && [result.userInfoDic isKindOfClass:NSDictionary.class]) {
+        price = OSETBidPrice(result.userInfoDic[kATWinLossAdTypekeyWinPrice]);
+    }
     if (price && price.integerValue > 0) info[OSETBiddingInfoBiddingPriceKey] = @(price.integerValue);
     // 平台回调沿用出价时声明的人民币分；未知二价按0传入SDK。
     info[@"secondPrice"] = OSETBidPrice(result.secondPrice) ?: @0;
