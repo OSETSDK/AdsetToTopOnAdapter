@@ -128,6 +128,10 @@
 
 }
 
+- (void)OSETNativeAdRenderer:(OSETNativeAdRenderer *)renderer didFailToRenderWithError:(NSError *)error {
+    [self.adStatusBridge atOnAdShowFailed:error extra:nil];
+}
+
 /**
  广告点击回调
  */
