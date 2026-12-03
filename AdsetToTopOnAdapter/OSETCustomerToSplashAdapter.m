@@ -8,11 +8,7 @@
 #import "OSETCustomerToSplashAdapter.h"
 #import "OSETSplashCustomEvent.h"
 
-#if __has_include(<OSETSDK/OSETSDK.h>)
 #import <OSETSDK/OSETSDK.h>
-#else
-#import <Adset/OSETSDK.h>
-#endif
 @interface OSETCustomerToSplashAdapter ()
 @property (nonatomic, strong) OSETSplashCustomEvent *customEvent;
 @property (nonatomic, strong) OSETSplashAd *splashAd;
