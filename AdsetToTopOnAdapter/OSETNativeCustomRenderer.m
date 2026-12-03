@@ -29,7 +29,7 @@
         [self templateRender];
         return;
     }
-    [self slefRenderRenderClickableViews:clickableViews withContainer:container registerArgument:registerArgument];
+    [self registerSelfRenderedClickableViews:clickableViews withContainer:container registerArgument:registerArgument];
 }
 #pragma mark - 模板
 - (void)templateRender {
@@ -40,7 +40,7 @@
     self.feedAdModel.viewController = rootVC;
 }
 #pragma mark - 自渲染
-- (void)slefRenderRenderClickableViews:(NSArray<UIView *> *)clickableViews withContainer:(UIView *)container registerArgument:(ATNativeRegisterArgument *)registerArgument {
+- (void)registerSelfRenderedClickableViews:(NSArray<UIView *> *)clickableViews withContainer:(UIView *)container registerArgument:(ATNativeRegisterArgument *)registerArgument {
 
     UIViewController *rootVC = self.configuration.rootViewController;
     if (rootVC == nil) {
@@ -49,6 +49,19 @@
     self.feedDataAdModel.viewController = rootVC;
     self.renderer.viewController = rootVC;
     [self.renderer registerContainerView:container withDataObject:self.dataAdObject];
+    UIView *mediaContainer = self.mediaView;
+    UIView *media = self.renderer.mediaView;
+    if (media && mediaContainer && mediaContainer != media) {
+        if (!mediaContainer.superview) {
+            if (CGRectIsEmpty(mediaContainer.frame)) {
+                mediaContainer.frame = container.bounds;
+            }
+            [container insertSubview:mediaContainer atIndex:0];
+        }
+        media.frame = mediaContainer.bounds;
+        media.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        [mediaContainer addSubview:media];
+    }
     [self.renderer registerClickableViews:clickableViews];
     [self.renderer registerCloseView:registerArgument.dislikeButton];
 

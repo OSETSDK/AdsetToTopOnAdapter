@@ -8,7 +8,11 @@
 #import "OSETCustomerToSplashAdapter.h"
 #import "OSETSplashCustomEvent.h"
 
+#if __has_include(<OSETSDK/OSETSDK.h>)
+#import <OSETSDK/OSETSDK.h>
+#else
 #import <Adset/OSETSDK.h>
+#endif
 @interface OSETCustomerToSplashAdapter ()
 @property (nonatomic, strong) OSETSplashCustomEvent *customEvent;
 @property (nonatomic, strong) OSETSplashAd *splashAd;
@@ -17,6 +21,10 @@
 @implementation OSETCustomerToSplashAdapter
 #pragma mark - load Ad
 - (void)loadADWithArgument:(ATAdMediationArgument *)argument {
+    if (!NSThread.isMainThread) {
+        dispatch_async(dispatch_get_main_queue(), ^{ [self loadADWithArgument:argument]; });
+        return;
+    }
     self.splashAd.delegate = nil;
     self.customEvent.adStatusBridge = nil;
     self.customEvent = nil;

@@ -92,8 +92,10 @@
         }
         nativeObject.logoUrl = nativeAdData.adIconUrl;
         nativeObject.iconUrl = nativeAdData.appIconUrl;
-        if(nativeAdData.imageList && nativeAdData.imageList.count > 0 && nativeAdData.imageList.firstObject[@"url"]){
-            nativeObject.imageUrl = nativeAdData.imageList.firstObject[@"url"];
+        id firstImage = nativeAdData.imageList.firstObject;
+        id imageURL = [firstImage isKindOfClass:NSDictionary.class] ? firstImage[@"url"] : nil;
+        if ([imageURL isKindOfClass:NSString.class] && [imageURL length] > 0) {
+            nativeObject.imageUrl = imageURL;
             nativeObject.imageList = @[nativeObject.imageUrl];
         }else{
             nativeObject.imageUrl = nativeAdData.appIconUrl;
@@ -102,7 +104,8 @@
         if (nativeAdData.isVideoAd) {
             //设置为视频素材
             nativeObject.isVideoContents = YES;
-            nativeObject.mediaView = nativeObject.renderer.mediaView;
+            // 平台先布局媒体容器，SDK 在绑定素材时才创建播放器视图。
+            nativeObject.mediaView = [UIView new];
         }
 
         [offerArray addObject:nativeObject];
