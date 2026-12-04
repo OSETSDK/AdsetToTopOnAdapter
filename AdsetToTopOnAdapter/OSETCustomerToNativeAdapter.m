@@ -6,6 +6,7 @@
 //
 
 #import "OSETCustomerToNativeAdapter.h"
+#include <string.h>
 #import "OSETNativeCustomEvent.h"
 #import "OSETNativeCustomRenderer.h"
 
@@ -22,43 +23,51 @@
 
 #pragma mark - init
 - (void)loadADWithArgument:(ATAdMediationArgument *)argument {
+    if (!NSThread.isMainThread) {
+        dispatch_async(dispatch_get_main_queue(), ^{ [self loadADWithArgument:argument]; });
+        return;
+    }
     self.nativeAd.delegate = nil;
     self.nativeDataAd.delegate = nil;
-    self.customEvent.adStatusBridge = nil;
+    self.nativeAd = nil;
+    self.nativeDataAd = nil;
+    _customEvent.adStatusBridge = nil;
     self.customEvent = nil;
     NSUInteger generation = ++self.loadGeneration;
 
-    self.customEvent.biddingAd = nil;
-
     dispatch_async(dispatch_get_main_queue(), ^{
         if (generation != self.loadGeneration) return;
+        id localInfo = argument.localInfoDic;
+        id sizeValue = [localInfo isKindOfClass:NSDictionary.class] ? localInfo[kATExtraInfoNativeAdSizeKey] : nil;
         CGSize size = CGSizeZero;
-        if ([argument.localInfoDic[kATExtraInfoNativeAdSizeKey] respondsToSelector:@selector(CGSizeValue)]) {
-            size = [argument.localInfoDic[kATExtraInfoNativeAdSizeKey] CGSizeValue];
+        if ([sizeValue isKindOfClass:NSValue.class] && strcmp([sizeValue objCType], @encode(CGSize)) == 0) {
+            size = [sizeValue CGSizeValue];
         }
-        UIViewController *rootVC = argument.viewController;
-        if (rootVC == nil) {
-            rootVC = [ATGeneralManage getCurrentViewControllerWithWindow:nil];
+        UIViewController *rootVC = argument.viewController ?: [ATGeneralManage getCurrentViewControllerWithWindow:nil];
+        id serverContent = argument.serverContentDic;
+        id express = [serverContent isKindOfClass:NSDictionary.class] ? serverContent[@"isExpressAd"] : nil;
+        NSString *slotId = [self osetSlotIdFromServerContent:serverContent];
+        if (!slotId.length) {
+            NSError *error = [NSError errorWithDomain:@"OSETAnyThinkAdapter" code:200008
+                                             userInfo:@{NSLocalizedDescriptionKey: @"自渲染广告位缺失"}];
+            [self.customEvent.adStatusBridge atOnAdLoadFailed:error adExtra:nil];
+            return;
         }
-        id express = argument.serverContentDic[@"isExpressAd"];
         if ([express respondsToSelector:@selector(boolValue)] && [express boolValue]) {
-            NSString *osetSlotId = [self osetSlotIdFromServerContent:argument.serverContentDic];
-            self.nativeAd = [[OSETNativeAd alloc]initWithSlotId:osetSlotId size:size rootViewController:rootVC];
+            self.nativeAd = [[OSETNativeAd alloc] initWithSlotId:slotId size:size rootViewController:rootVC];
             self.nativeAd.delegate = self.customEvent;
             [self.nativeAd loadAdData];
-        }else{
-            NSString *osetSlotId = [self osetSlotIdFromServerContent:argument.serverContentDic];
-            self.nativeDataAd = [[OSETNativeDataAd alloc]initWithSlotId:osetSlotId size:size rootViewController:rootVC];
+        } else {
+            self.nativeDataAd = [[OSETNativeDataAd alloc] initWithSlotId:slotId size:size rootViewController:rootVC];
             self.nativeDataAd.delegate = self.customEvent;
             [self.nativeDataAd loadAdData];
         }
-
     });
 }
 
 #pragma mark - C2S Win Loss
 - (void)didReceiveBidResult:(ATBidWinLossResult *)result {
-    [OSETCustomBaseAdapter reportBidResult:result forAd:self.customEvent.biddingAd];
+    [OSETCustomBaseAdapter reportBidResult:result forAd:_customEvent.biddingAd];
 }
 
 #pragma mark - lazy

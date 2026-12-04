@@ -25,6 +25,7 @@ static NSNumber *OSETBidPrice(id value) {
 }
 
 - (nullable NSString *)osetSlotIdFromServerContent:(NSDictionary *)serverContent {
+    if (![serverContent isKindOfClass:NSDictionary.class]) return nil;
     for (NSString *key in @[@"slot_id", @"unit_id"]) {
         id value = serverContent[key];
         if ([value isKindOfClass:NSString.class] && [value length] > 0) {
